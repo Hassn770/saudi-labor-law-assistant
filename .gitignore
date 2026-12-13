@@ -1,0 +1,22 @@
+# Secrets: never commit
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Data: keep the official source page and the built article index; skip local-only files
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/labor_law_boe.html
+data/index/embeddings.npy
+
+# Local outputs
+evals/results/
+promo/node_modules/
+
+# Editor / tool settings
+.claude/
+.vercel/

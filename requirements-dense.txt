@@ -1,0 +1,3 @@
+# Optional: semantic (vector) search. Pulls in PyTorch (~large download).
+# Install with:  pip install -r requirements-dense.txt
+sentence-transformers>=3.0

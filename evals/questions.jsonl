@@ -1,0 +1,29 @@
+// Each expected article was checked against data/index/articles.json (official BOE text, current version).
+// "style": formal = uses the law's own words; dialect = everyday Saudi phrasing; paraphrase = avoids the law's key words.
+{"question": "كم مدة الإشعار إذا أردت الاستقالة؟", "law": "نظام العمل", "expected": ["المادة (75)"], "answerable": true, "style": "formal"}
+{"question": "كيف تحسب مكافأة نهاية الخدمة؟", "law": "نظام العمل", "expected": ["المادة (84)"], "answerable": true, "style": "formal"}
+{"question": "كم مدة الإجازة السنوية؟", "law": "نظام العمل", "expected": ["المادة (109)"], "answerable": true, "style": "formal"}
+{"question": "كم مدة إجازة الوضع للمرأة العاملة؟", "law": "نظام العمل", "expected": ["المادة (151)"], "answerable": true, "style": "formal"}
+{"question": "متى يحق لصاحب العمل فصل العامل بدون مكافأة؟", "law": "نظام العمل", "expected": ["المادة (80)"], "answerable": true, "style": "formal"}
+{"question": "كم ساعات العمل في رمضان؟", "law": "نظام العمل", "expected": ["المادة (98)"], "answerable": true, "style": "formal"}
+{"question": "كم أجر العمل الإضافي؟", "law": "نظام العمل", "expected": ["المادة (107)"], "answerable": true, "style": "formal"}
+{"question": "كم مدة فترة التجربة؟", "law": "نظام العمل", "expected": ["المادة (53)"], "answerable": true, "style": "formal"}
+{"question": "ما عقوبة مخالفة نظام العمل؟", "law": "نظام العمل", "expected": ["المادة (229)"], "answerable": true, "style": "formal"}
+{"question": "متى تعتبر الاستقالة مقبولة إذا لم يرد صاحب العمل؟", "law": "نظام العمل", "expected": ["المادة (79) مكرر"], "answerable": true, "style": "formal"}
+{"question": "إجازة الزواج كم يوم؟", "law": "نظام العمل", "expected": ["المادة (113)"], "answerable": true, "style": "dialect"}
+{"question": "ابي استقيل كم لازم انتظر", "law": "نظام العمل", "expected": ["المادة (75)"], "answerable": true, "style": "dialect"}
+{"question": "كم يوم اجازة الولادة", "law": "نظام العمل", "expected": ["المادة (151)"], "answerable": true, "style": "dialect"}
+{"question": "كم يوم مسموح ما استلم فيه الراتب", "law": "نظام العمل", "expected": ["المادة (90)"], "answerable": true, "style": "dialect"}
+{"question": "الكفيل ما عطاني راتبي", "law": "نظام العمل", "expected": ["المادة (90)"], "answerable": true, "style": "dialect"}
+{"question": "راتبي متأخر شهرين وش أسوي", "law": "نظام العمل", "expected": ["المادة (90)"], "answerable": true, "style": "dialect"}
+{"question": "متى لازم الشركة تحول لي فلوس الشهر؟", "law": "نظام العمل", "expected": ["المادة (90)"], "answerable": true, "style": "paraphrase"}
+{"question": "اشتغلت زيادة عن دوامي، كم يحسبون لي؟", "law": "نظام العمل", "expected": ["المادة (107)"], "answerable": true, "style": "paraphrase"}
+{"question": "كم أسبوع أرتاح قبل وبعد ما أجيب البيبي؟", "law": "نظام العمل", "expected": ["المادة (151)"], "answerable": true, "style": "paraphrase"}
+{"question": "الشركة تبي تمشيني، كم لازم تبلغني قبلها؟", "law": "نظام العمل", "expected": ["المادة (75)"], "answerable": true, "style": "paraphrase"}
+{"question": "طلعت من الشغل بعد ست سنين وش لي من فلوس؟", "law": "نظام العمل", "expected": ["المادة (84)"], "answerable": true, "style": "paraphrase"}
+{"question": "يحق لهم يخلوني أداوم يوم الجمعة؟", "law": "نظام العمل", "expected": ["المادة (104)"], "answerable": true, "style": "paraphrase"}
+{"question": "توفى أبوي كم يوم يعطوني إجازة؟", "law": "نظام العمل", "expected": ["المادة (113)"], "answerable": true, "style": "paraphrase"}
+{"question": "مديري ضربني في المكتب، هل يحق لهم يفصلوني لو رديت؟", "law": "نظام العمل", "expected": ["المادة (80)"], "answerable": true, "style": "paraphrase"}
+{"question": "كم سعر تجديد رخصة القيادة؟", "law": "نظام العمل", "expected": [], "answerable": false, "style": "out_of_scope"}
+{"question": "كم رسوم إصدار جواز السفر؟", "law": "نظام العمل", "expected": [], "answerable": false, "style": "out_of_scope"}
+{"question": "متى تفتح الجامعات بعد الإجازة؟", "law": "نظام العمل", "expected": [], "answerable": false, "style": "out_of_scope"}

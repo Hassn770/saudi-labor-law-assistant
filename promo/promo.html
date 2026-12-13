@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اسأل النظام · مقطع تعريفي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 1920x1080 stage. Every frame is drawn by render(t) so a recorder can seek to any time. */
+:root {
+  --green: #0f6b43; --green-600: #0b5636; --bright: #00b53a; --green-50: #eaf6ef; --green-100: #d3ecdd;
+  --gold: #c9a44c; --gold-ink: #85661c; --gold-50: #fbf5e6;
+  --dark: #0a3d29; --dark-2: #0d4a32; --ink: #0d2f3b; --ink-2: #3f5963; --line: #e4ebea; --paper: #f7fafa;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+body { font-family: "IBM Plex Sans Arabic", sans-serif; -webkit-font-smoothing: antialiased; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+.scene { position: absolute; inset: 0; display: none; overflow: hidden; }
+.dark { background: radial-gradient(1200px 700px at 70% 20%, #0f5a3b, var(--dark) 70%); color: #fff; }
+.white { background: #fff; color: var(--ink); }
+.paper { background: var(--paper); color: var(--ink); }
+.center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.big { font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+.g { color: var(--bright); } .gd { color: var(--gold); } .gr { color: var(--green); }
+.abs { position: absolute; }
+
+/* S2 icon grid */
+.doc { position: absolute; width: 96px; height: 120px; border: 6px solid var(--bright); border-radius: 18px; opacity: .9; }
+.doc::before, .doc::after { content: ""; position: absolute; inset-inline: 18px; height: 6px; border-radius: 3px; background: var(--bright); }
+.doc::before { top: 30px; } .doc::after { top: 52px; inset-inline-end: 38px; }
+.pill-dark { background: var(--dark); padding: 10px 56px 24px; border-radius: 40px; }
+
+/* S5 logo build */
+.dot { position: absolute; width: 56px; height: 56px; border-radius: 50%; }
+
+/* S6/S7 */
+.tl-line { position: absolute; top: 620px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); left: 360px; right: 360px; }
+.tl-fill { position: absolute; inset-block: 0; right: 0; background: linear-gradient(270deg, var(--gold), var(--bright)); border-radius: 3px; }
+.tl-node { position: absolute; top: 598px; width: 50px; height: 50px; margin-inline-start: -25px; border-radius: 50%; background: var(--dark); border: 6px solid var(--gold); }
+.tl-year { position: absolute; top: 670px; width: 200px; margin-inline-start: -100px; text-align: center; font-size: 40px; font-weight: 600; color: #fff; }
+
+/* S9 demo */
+.composer { position: absolute; left: 260px; right: 260px; background: #fff; border: 2px solid var(--line); border-radius: 48px;
+  box-shadow: 0 40px 90px -40px rgba(13,47,59,.45); padding: 34px 44px 26px; }
+.composer .text { font-size: 54px; font-weight: 500; min-height: 150px; color: var(--ink); white-space: pre; }
+.composer .ph { color: #94a7ad; }
+.caret { display: inline-block; width: 4px; height: 58px; background: var(--green); vertical-align: -10px; margin-inline-start: 4px; }
+.composer .bar { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.tag { display: inline-flex; align-items: center; gap: 12px; padding: 10px 26px; border-radius: 999px; background: var(--green-50); color: var(--green); font-size: 30px; font-weight: 600; }
+.send { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: #e4ebea; color: #8aa0a6; }
+.send.on { background: var(--green); color: #fff; }
+.card { position: absolute; background: #fff; border: 2px solid var(--line); border-radius: 48px; box-shadow: 0 40px 90px -40px rgba(13,47,59,.45); }
+.typing { display: flex; gap: 16px; align-items: center; padding: 34px 50px; font-size: 38px; color: var(--ink-2); }
+.typing i { width: 20px; height: 20px; border-radius: 50%; background: var(--green); display: block; }
+.typing i:nth-child(2) { background: var(--gold); }
+.verdict { display: inline-flex; align-items: center; gap: 14px; padding: 10px 26px; border-radius: 999px; background: var(--green-50); color: var(--green); font-size: 30px; font-weight: 700; }
+.verdict::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--bright); }
+.ans { font-size: 48px; line-height: 1.7; font-weight: 500; margin-top: 26px; color: var(--ink); }
+.cite { display: inline-flex; align-items: center; gap: 16px; padding: 14px 34px; border-radius: 999px; border: 3px solid var(--green); background: var(--green-50); font-size: 34px; font-weight: 600; margin-top: 30px; color: var(--ink); }
+.cite b { color: var(--green); font-size: 40px; }
+
+/* S10 article */
+.article { position: absolute; left: 330px; right: 330px; top: 250px; background: #fff; color: var(--ink); border-radius: 48px; padding: 56px 70px; box-shadow: 0 60px 120px -50px rgba(0,0,0,.6); }
+.art-head { display: flex; align-items: center; gap: 22px; margin-bottom: 30px; }
+.art-no { background: var(--green); color: #fff; font-weight: 700; font-size: 44px; padding: 6px 34px; border-radius: 999px; }
+.art-st { background: var(--gold-50); color: var(--gold-ink); font-weight: 600; font-size: 30px; padding: 8px 26px; border-radius: 999px; }
+.art-body { font-size: 40px; line-height: 1.95; color: var(--ink-2); }
+/* Highlighter sweep that works across wrapped lines */
+.mark { color: var(--ink); font-weight: 600; background: linear-gradient(rgba(201,164,76,.42), rgba(201,164,76,.42)) no-repeat 100% 88% / 0% 42%;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 4px; border-radius: 6px; }
+
+/* S11 lines */
+.line-row { display: flex; align-items: center; justify-content: center; gap: 40px; font-size: 110px; font-weight: 700; }
+.ico { width: 150px; height: 150px; border-radius: 44px; display: grid; place-items: center; background: var(--green-50); color: var(--green); }
+.ico.gold { background: var(--gold-50); color: var(--gold-ink); }
+
+/* S12 orbit */
+.ring { position: absolute; left: 50%; top: 50%; width: 820px; height: 820px; margin: -410px 0 0 -410px; border: 4px solid rgba(0,181,58,.55); border-radius: 50%; }
+.node { position: absolute; padding: 18px 34px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 34px; font-weight: 700; white-space: nowrap; box-shadow: 0 20px 40px -20px rgba(0,0,0,.6); }
+.node b { color: var(--green); }
+
+/* S13 green gradient pills */
+.grad { background: radial-gradient(900px 600px at 50% 50%, #1f8f5a, #0c6a3f 60%, #00a83a); color: #fff; }
+.pill { position: absolute; left: 50%; display: inline-flex; align-items: center; gap: 24px; padding: 26px 56px; border-radius: 999px; background: #fff; color: var(--green); font-size: 52px; font-weight: 700; white-space: nowrap; transform-origin: center; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); }
+.pill .pi { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #fff; }
+.ghost { position: absolute; left: 50%; white-space: nowrap; font-size: 52px; font-weight: 700; color: rgba(255,255,255,.85); }
+.ghost .pi { display: none; }
+
+/* S14 list */
+.qrow { position: absolute; left: 380px; right: 380px; height: 128px; display: flex; align-items: center; justify-content: space-between; padding: 0 46px; background: #fff; border: 2px solid var(--line); border-radius: 36px; box-shadow: 0 24px 60px -36px rgba(13,47,59,.45); font-size: 42px; font-weight: 600; color: var(--ink); }
+.qrow .chip { font-size: 32px; font-weight: 700; color: var(--green); background: var(--green-50); padding: 8px 26px; border-radius: 999px; white-space: nowrap; }
+.qrow .ans-s { font-size: 32px; color: var(--gold-ink); font-weight: 600; margin-inline-start: auto; margin-inline-end: 30px; }
+
+/* S15 end */
+.tagline { font-size: 64px; font-weight: 700; color: var(--ink); }
+.small { font-size: 30px; color: var(--ink-2); }
+.squig { position: absolute; height: 26px; color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- S1 giant word -->
+  <section class="scene dark" id="s1"><div class="center"><div class="big g" id="s1w" style="font-size:560px">حقوقك</div></div></section>
+
+  <!-- S2 doc grid -->
+  <section class="scene dark" id="s2"><div id="grid"></div>
+    <div class="center"><div class="big pill-dark" id="s2w" style="font-size:150px"><span class="g">حقوقك</span></div></div></section>
+
+  <!-- S3 / S4 kinetic words -->
+  <section class="scene dark" id="s3"><div class="center"><div class="big" id="s3w" style="font-size:170px">اسأل عنها <span class="g">بكلامك</span></div></div></section>
+  <section class="scene dark" id="s4"><div class="center"><div class="big" id="s4w" style="font-size:150px">والجواب من <span class="gd">نص النظام</span></div></div></section>
+
+  <!-- S5 logo build -->
+  <section class="scene white" id="s5">
+    <div class="dot" id="d1" style="background:var(--bright)"></div>
+    <div class="dot" id="d2" style="background:var(--gold)"></div>
+    <div class="dot" id="d3" style="background:var(--green)"></div>
+    <img id="s5logo" class="abs" src="../app/static/logo-full.png" style="left:50%;top:50%;width:900px;transform:translate(-50%,-50%)">
+  </section>
+
+  <!-- S6 counter -->
+  <section class="scene dark" id="s6"><div class="center"><div>
+    <div class="big g" id="s6n" style="font-size:330px;line-height:1">0</div>
+    <div class="big" id="s6l" style="font-size:84px;margin-top:20px">مادة نافذة في نظام العمل</div>
+  </div></div></section>
+
+  <!-- S7 amendments timeline -->
+  <section class="scene dark" id="s7">
+    <div class="abs big" id="s7t" style="top:300px;left:0;right:0;text-align:center;font-size:96px">وتعديلات من <span class="gd">1434</span> إلى <span class="gd">1446هـ</span></div>
+    <div class="tl-line"><div class="tl-fill" id="tlf"></div></div>
+    <div id="tl"></div>
+  </section>
+
+  <!-- S8 question -->
+  <section class="scene dark" id="s8"><div class="center"><div class="big" id="s8w" style="font-size:180px">وين تلقى <span class="g">جوابك</span><span id="qm" style="display:inline-block" class="gd">؟</span></div></div></section>
+
+  <!-- S9 demo -->
+  <section class="scene paper" id="s9">
+    <div class="composer" id="comp" style="top:330px">
+      <div class="text" id="ctext"></div>
+      <div class="bar">
+        <span class="tag"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 12h7M9 16h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>نظام العمل</span>
+        <span class="send" id="send"><svg width="46" height="46" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+    </div>
+    <div class="card typing" id="typing" style="left:260px;top:620px"><span style="display:flex;gap:12px"><i></i><i></i><i></i></span>يبحث في 240 مادة…</div>
+    <div class="card" id="answer" style="left:260px;right:260px;top:470px;padding:48px 60px">
+      <span class="verdict">الإجابة من نص النظام</span>
+      <div class="ans">إذا كان عقدك غير محدد المدة وأجرك شهري، ترسل لصاحب العمل <b class="gr">إشعاراً كتابياً قبل 30 يوماً</b> على الأقل.</div>
+      <span class="cite" id="cite"><span>المادة</span><b>75</b><span>نظام العمل</span></span>
+    </div>
+  </section>
+
+  <!-- S10 article -->
+  <section class="scene dark" id="s10">
+    <div class="article" id="art">
+      <div class="art-head"><span class="art-no">المادة (75)</span><span class="art-st">النص بعد آخر تعديل · 1446هـ</span></div>
+      <div class="art-body">إذا كان العقد غير محدد المدة وكان الأجر يدفع شهرياً، جاز لأي من طرفيه إنهاؤه بناءً على سبب مشروع، وفق ما يلي:<br>
+        أ- إذا كان الإنهاء من طرف العامل، <span class="mark" id="hl1">فيجب عليه أن يوجه إشعاراً كتابياً بذلك لصاحب العمل قبل (ثلاثين) يوماً على الأقل</span> من تاريخ الإنهاء.</div>
+    </div>
+  </section>
+
+  <!-- S11 promises -->
+  <section class="scene white" id="s11">
+    <div class="center"><div class="line-row" id="p1"><span class="ico"><svg width="84" height="84" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12h7M9 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>كل إجابة <span class="gr">لها مصدر</span></span></div></div>
+    <div class="center"><div class="line-row" id="p2"><span class="ico gold"><svg width="84" height="84" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6V14M12 17.5v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>ويقول <span class="gd">«ما أعرف»</span> إذا ما لقى</span></div></div>
+    <div class="center"><div class="line-row" id="p3"><span class="ico"><svg width="84" height="84" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>ويعرف <span class="gr">آخر التعديلات</span></span></div></div>
+  </section>
+
+  <!-- S12 orbit -->
+  <section class="scene dark" id="s12">
+    <div class="ring" id="ring"></div>
+    <div class="center"><div class="big" id="s12c" style="font-size:84px">نص <span class="g">رسمي</span></div></div>
+    <div class="node" id="n1">المصدر: <b>هيئة الخبراء</b></div>
+    <div class="node" id="n2"><b>240</b> مادة نافذة</div>
+    <div class="node" id="n3"><b>16</b> باباً</div>
+  </section>
+
+  <!-- S13 AI pills -->
+  <section class="scene grad" id="s13"><div id="pills"></div></section>
+
+  <!-- S14 questions list -->
+  <section class="scene paper" id="s14">
+    <div class="abs big" id="s14t" style="top:120px;left:0;right:0;text-align:center;font-size:84px">اسأل عن <span class="gr">أي شيء</span> في النظام</div>
+    <div id="rows"></div>
+  </section>
+
+  <!-- S15 end -->
+  <section class="scene white" id="s15">
+    <img id="s15logo" class="abs" src="../app/static/logo-full.png" style="left:50%;top:380px;width:820px;transform:translate(-50%,-50%)">
+    <div class="abs tagline" id="s15t" style="left:0;right:0;top:600px;text-align:center">اسأل عن حقك، واقرأ <span class="gr">المادة</span> التي تثبته.</div>
+    <div class="abs small" id="s15s" style="left:0;right:0;top:760px;text-align:center">مشروع توعوي مستقل · النصوص من المصدر الرسمي للأنظمة · للتوعية وليس استشارة قانونية</div>
+  </section>
+</div>
+
+<script>
+const DURATION = 43;
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+const inOut = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const outBack = (x) => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, x) => a + (b - a) * x;
+const set = (el, o) => { for (const k in o) el.style[k] = o[k]; };
+
+// Scene windows [start, end)
+const S = {
+  s1: [0, 1.3], s2: [1.3, 2.7], s3: [2.7, 3.9], s4: [3.9, 5.1], s5: [5.1, 7.1], s6: [7.1, 8.7],
+  s7: [8.7, 10.6], s8: [10.6, 11.9], s9: [11.9, 19.4], s10: [19.4, 22.8], s11: [22.8, 26.7],
+  s12: [26.7, 30.5], s13: [30.5, 35.8], s14: [35.8, 39.6], s15: [39.6, 43],
+};
+
+// --- build dynamic pieces ---
+const grid = $("grid"); const docs = [];
+for (let r = 0; r < 6; r++) for (let c = 0; c < 12; c++) {
+  const d = document.createElement("div"); d.className = "doc";
+  d.style.left = (90 + c * 150 + (r % 2) * 40) + "px"; d.style.top = (40 + r * 175) + "px";
+  grid.appendChild(d); docs.push({ d, k: (r * 7 + c * 3) % 11 });
+}
+const years = [1434, 1436, 1440, 1442, 1446]; const tl = $("tl"); const nodes = [];
+years.forEach((y, i) => {
+  const x = 1560 - i * 300; // RTL: oldest on the right
+  const n = document.createElement("div"); n.className = "tl-node"; n.style.left = x + "px";
+  const l = document.createElement("div"); l.className = "tl-year"; l.style.left = x + "px"; l.textContent = y + "هـ";
+  tl.append(n, l); nodes.push([n, l]);
+});
+const PILLS = ["مدعوم بالذكاء الاصطناعي", "بحث بالكلمة وبالمعنى", "يفهم العامية", "يحذف أي مادة غير موجودة", "إجابة في ثوانٍ"];
+const pillsEl = $("pills");
+const SPARK = '<svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 3l1.8 4.9L19 9.7l-4.6 2.6L13 18l-1-5.6L7 9.7l5-1.8z" fill="currentColor"/></svg>';
+const pillEls = PILLS.map((p) => { const e = document.createElement("div"); e.className = "pill"; e.innerHTML = `<span class="pi">${SPARK}</span>${p}`; pillsEl.appendChild(e); return e; });
+const ROWS = [["كم مدة الإجازة السنوية؟", "21 يوماً", "المادة 109"], ["كيف تُحسب مكافأة نهاية الخدمة؟", "نصف شهر عن كل سنة", "المادة 84"],
+  ["كم مدة إجازة الوضع؟", "12 أسبوعاً", "المادة 151"], ["كم ساعات العمل في رمضان؟", "6 ساعات يومياً", "المادة 98"]];
+const rowsEl = $("rows");
+const rowEls = ROWS.map(([q, a, c]) => { const e = document.createElement("div"); e.className = "qrow"; e.innerHTML = `<span>${q}</span><span class="ans-s">${a}</span><span class="chip">${c}</span>`; rowsEl.appendChild(e); return e; });
+const QUESTION = "ابي استقيل، كم لازم انتظر؟";
+
+// --- per-scene draw functions; lt = local time in seconds ---
+const draw = {
+  s1(lt) { const p = outCubic(seg(lt, 0, 1.1)); set($("s1w"), { transform: `scale(${lerp(1.9, 1, p)}) translateX(${lerp(-260, 0, p)}px)`, opacity: seg(lt, 0, .15) }); },
+  s2(lt) {
+    docs.forEach(({ d, k }) => { const p = outBack(seg(lt, k * .05, k * .05 + .45)); set(d, { transform: `scale(${p})`, opacity: clamp(p) * .85 }); });
+    set($("s2w"), { transform: `scale(${lerp(1.4, 1, outCubic(seg(lt, 0, .5)))})` });
+  },
+  s3(lt) { const p = outBack(seg(lt, 0, .5)); set($("s3w"), { transform: `scale(${lerp(.6, 1, p)})`, opacity: seg(lt, 0, .2) }); },
+  s4(lt) { const p = outCubic(seg(lt, 0, .5)); set($("s4w"), { transform: `translateY(${lerp(80, 0, p)}px)`, opacity: p }); },
+  s5(lt) {
+    const conv = inOut(seg(lt, .1, 1.0));
+    [["d1", 0], ["d2", 2.1], ["d3", 4.2]].forEach(([id, ph]) => {
+      const a = ph + lt * 5.2; const r = lerp(360, 0, conv);
+      set($(id), { left: (960 - 28 + Math.cos(a) * r) + "px", top: (540 - 28 + Math.sin(a) * r * .6) + "px", transform: `scale(${lerp(1, .2, seg(lt, .85, 1.05))})`, opacity: 1 - seg(lt, .95, 1.05) });
+    });
+    const lp = outBack(seg(lt, .95, 1.5));
+    set($("s5logo"), { transform: `translate(-50%,-50%) scale(${lerp(.5, 1, lp)})`, opacity: seg(lt, .95, 1.2) });
+  },
+  s6(lt) {
+    const p = outCubic(seg(lt, 0, 1.1)); $("s6n").textContent = Math.round(240 * p);
+    set($("s6l"), { opacity: seg(lt, .3, .7), transform: `translateY(${lerp(40, 0, outCubic(seg(lt, .3, .8)))}px)` });
+  },
+  s7(lt) {
+    set($("s7t"), { opacity: seg(lt, 0, .3), transform: `translateY(${lerp(40, 0, outCubic(seg(lt, 0, .5)))}px)` });
+    const f = inOut(seg(lt, .3, 1.5)); $("tlf").style.width = (f * 100) + "%";
+    nodes.forEach(([n, l], i) => { const p = outBack(seg(lt, .3 + i * .24, .6 + i * .24)); set(n, { transform: `scale(${p})` }); set(l, { opacity: seg(lt, .35 + i * .24, .6 + i * .24) }); });
+  },
+  s8(lt) {
+    set($("s8w"), { opacity: seg(lt, 0, .2), transform: `scale(${lerp(.8, 1, outBack(seg(lt, 0, .5)))})` });
+    set($("qm"), { transform: `translateY(${-Math.abs(Math.sin(lt * 7)) * 40 * (1 - seg(lt, .4, 1.2))}px) rotate(${lerp(-20, 0, seg(lt, 0, .6))}deg)` });
+  },
+  s9(lt) {
+    // compose question (0.3 - 2.3), send (2.5), move up (2.8 - 3.4), typing (3.4 - 4.4), answer (4.4+)
+    const n = Math.floor(QUESTION.length * seg(lt, .3, 2.3));
+    const typed = QUESTION.slice(0, n);
+    const blink = Math.floor(lt * 2.5) % 2 === 0 && lt < 2.6;
+    $("ctext").innerHTML = (typed || '<span class="ph">اسأل عن أي شيء في النظام…</span>') + (blink ? '<span class="caret"></span>' : "");
+    const on = n > 2; $("send").className = "send" + (on ? " on" : "");
+    const press = lt > 2.45 && lt < 2.65 ? .88 : 1;
+    $("send").style.transform = `scale(${press})`;
+    const up = inOut(seg(lt, 2.8, 3.4));
+    set($("comp"), { top: lerp(330, 110, up) + "px", transform: `scale(${lerp(1, .9, up)})`, opacity: 1 - seg(lt, 4.3, 4.6) * .0 });
+    const ty = seg(lt, 3.4, 3.6) * (1 - seg(lt, 4.3, 4.5));
+    set($("typing"), { opacity: ty, transform: `translateY(${lerp(30, 0, seg(lt, 3.4, 3.6))}px)` });
+    $("typing").querySelectorAll("i").forEach((d, i) => d.style.transform = `translateY(${-Math.max(0, Math.sin(lt * 9 - i * .8)) * 12}px)`);
+    const ap = outCubic(seg(lt, 4.4, 5.0));
+    set($("answer"), { opacity: ap, transform: `translateY(${lerp(60, 0, ap)}px)` });
+    const cp = outBack(seg(lt, 5.3, 5.8));
+    set($("cite"), { transform: `scale(${cp})`, opacity: clamp(cp) });
+  },
+  s10(lt) {
+    const p = outCubic(seg(lt, 0, .6));
+    set($("art"), { transform: `translateY(${lerp(120, 0, p)}px) scale(${lerp(1, 1.06, seg(lt, .6, 3.4))})`, opacity: p });
+    $("hl1").style.backgroundSize = `${inOut(seg(lt, 1.0, 2.0)) * 100}% 42%`;
+  },
+  s11(lt) {
+    [["p1", 0], ["p2", 1.3], ["p3", 2.6]].forEach(([id, a]) => {
+      const vis = lt >= a && lt < a + 1.3;
+      const p = outBack(seg(lt, a, a + .45));
+      set($(id), { display: vis ? "flex" : "none", transform: `translateY(${lerp(70, 0, outCubic(seg(lt, a, a + .4)))}px) scale(${lerp(.9, 1, p)})`, opacity: seg(lt, a, a + .2) });
+    });
+  },
+  s12(lt) {
+    set($("ring"), { transform: `scale(${outBack(seg(lt, 0, .6))})` });
+    set($("s12c"), { opacity: seg(lt, .1, .4) });
+    [["n1", 0], ["n2", 2.094], ["n3", 4.188]].forEach(([id, ph], i) => {
+      const a = ph + lt * .55 - Math.PI / 2; const el = $(id);
+      const w = el.offsetWidth, h = el.offsetHeight;
+      const p = outBack(seg(lt, .3 + i * .18, .7 + i * .18));
+      set(el, { left: (960 + Math.cos(a) * 410 - w / 2) + "px", top: (540 + Math.sin(a) * 410 - h / 2) + "px", transform: `scale(${p})`, opacity: clamp(p) });
+    });
+  },
+  s13(lt) {
+    const step = 1.0; const cur = Math.min(PILLS.length - 1, Math.floor(lt / step));
+    pillEls.forEach((e, i) => {
+      const d = i - lt / step; // >0 upcoming (below), <0 past (above)
+      let y, sc, op;
+      if (i === cur) { const p = outCubic(seg(lt, i * step, i * step + .35)); y = lerp(170, 0, p); sc = lerp(.8, 1, p); op = 1; e.className = "pill"; }
+      else if (i < cur) { const k = cur - i; y = -150 * k - 20; sc = .7; op = Math.max(0, .75 - .3 * (k - 1)); e.className = "ghost"; }
+      else { y = 150 * (i - cur) + 40; sc = .7; op = i === cur + 1 ? .6 : 0; e.className = "ghost"; }
+      set(e, { top: (540 - 60 + y) + "px", transform: `translateX(-50%) scale(${sc})`, opacity: op });
+    });
+  },
+  s14(lt) {
+    set($("s14t"), { opacity: seg(lt, 0, .3), transform: `translateY(${lerp(-40, 0, outCubic(seg(lt, 0, .4)))}px)` });
+    rowEls.forEach((e, i) => {
+      const p = outCubic(seg(lt, .4 + i * .45, .9 + i * .45));
+      set(e, { top: (330 + i * 160) + "px", transform: `translateX(${lerp(-200, 0, p)}px)`, opacity: p });
+    });
+  },
+  s15(lt) {
+    const p = outBack(seg(lt, 0, .7));
+    set($("s15logo"), { transform: `translate(-50%,-50%) scale(${lerp(.6, 1, p)})`, opacity: seg(lt, 0, .3) });
+    set($("s15t"), { opacity: seg(lt, .6, 1.0), transform: `translateY(${lerp(40, 0, outCubic(seg(lt, .6, 1.1)))}px)` });
+    set($("s15s"), { opacity: seg(lt, 1.2, 1.6) });
+  },
+};
+
+function render(t) {
+  for (const [id, [a, b]] of Object.entries(S)) {
+    const el = $(id); const on = t >= a && t < b;
+    el.style.display = on ? "block" : "none";
+    if (on) draw[id](t - a);
+  }
+  if (t >= DURATION) { $("s15").style.display = "block"; draw.s15(DURATION - S.s15[0]); }
+}
+window.render = render; window.DURATION = DURATION;
+
+// Visit every scene once so the browser requests every font weight/subset, then wait for them.
+// Without this, a weight first used mid-recording is captured in a fallback font.
+window.warmUp = async () => {
+  for (let t = 0; t <= DURATION; t += 0.25) render(t);
+  await document.fonts.ready;
+  const weights = ["400", "500", "600", "700"];
+  await Promise.all(weights.map((w) => document.fonts.load(`${w} 40px "IBM Plex Sans Arabic"`, "اسأل النظام 0123")));
+  await document.fonts.ready;
+  render(0);
+};
+
+// Live preview when opened in a browser (the recorder sets ?record=1 and drives time itself)
+if (!location.search.includes("record")) {
+  const t0 = performance.now();
+  const loop = () => { const t = ((performance.now() - t0) / 1000) % (DURATION + 1); render(t); requestAnimationFrame(loop); };
+  document.fonts.ready.then(loop);
+}
+</script>
+</body>
+</html>

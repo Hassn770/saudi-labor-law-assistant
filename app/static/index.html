@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اسأل النظام</title>
+<meta name="description" content="اسأل عن الأنظمة السعودية بلغتك، واحصل على إجابة مستندة إلى نص المادة ورقمها.">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/static/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta property="og:image" content="/static/logo-full.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#q">انتقل إلى السؤال</a>
+
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="اسأل النظام، الصفحة الرئيسية">
+      <img class="brand-logo" src="/static/logo-full.png" alt="اسأل النظام" width="1049" height="310">
+    </a>
+    <nav class="nav-links" aria-label="أقسام الصفحة">
+      <a href="#how">طريقة العمل</a>
+      <a href="#trust">لماذا تثق بالإجابة</a>
+      <a href="#laws">الأنظمة المتاحة</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="#q">اطرح سؤالك</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap layout">
+    <div class="col-main">
+      <span class="badge rise" style="--d:0">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span>المصدر: هيئة الخبراء بمجلس الوزراء</span>
+        <span class="badge-sep" aria-hidden="true">·</span>
+        <span id="corpus">إجابات من نص المادة</span>
+      </span>
+      <h1 id="ask-h" class="ask-h rise" style="--d:1">اسأل عن حقك في النظام،<br>واقرأ <span class="hl">المادة<svg class="squiggle" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9c12-6 22-6 32 0s22 6 32 0 22-6 32 0 14 4 18 2" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span> التي تثبته</h1>
+      <p class="lede rise" style="--d:2">لا تقرأ <b class="num">240</b> مادة لتعرف حقك. اسأل بلهجتك، وخذ جوابك في ثوانٍ مع رقم المادة اللي يثبته.</p>
+
+      <form id="ask" class="ask card rise" style="--d:3" autocomplete="off">
+        <label for="q" class="sr">اكتب سؤالك</label>
+        <textarea id="q" rows="3" maxlength="500" required
+          placeholder="اسأل عن أي شيء في النظام… مثلاً: كم مدة الإشعار إذا أردت الاستقالة؟"></textarea>
+        <div class="ask-bar">
+          <span class="ask-tag">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12h7M9 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span id="ask-scope">نظام العمل</span>
+          </span>
+          <button id="send" class="send" type="submit" aria-label="ابحث في المواد" title="ابحث في المواد" disabled>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </form>
+
+      <div id="answer" class="answer-area" aria-live="polite">
+        <div class="faq rise" style="--d:4">
+          <div class="eyebrow">أسئلة يكثر طرحها</div>
+          <div id="examples" class="chips">
+            <button type="button">كم مدة الإجازة السنوية المدفوعة؟</button>
+            <button type="button">متى يحق لصاحب العمل فصل العامل دون مكافأة؟</button>
+            <button type="button">كيف تُحسب مكافأة نهاية الخدمة؟</button>
+            <button type="button">ما ساعات العمل في رمضان؟</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="col-side card float rise" style="--d:2" aria-labelledby="side-h">
+      <div class="win-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="side-head">
+        <h2 id="side-h">نص المواد</h2>
+        <span id="side-count" class="side-count"></span>
+      </div>
+      <div id="sources" class="sources">
+        <div id="toc" class="toc"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="how" class="band" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <h2 id="how-h">كيف يصل إلى الإجابة</h2>
+      <p>ثلاث خطوات تفصل سؤالك عن المادة التي تجيب عنه</p>
+    </div>
+    <ol class="steps">
+      <li class="reveal" style="--d:0">
+        <span class="step-no">1</span>
+        <h3>يقرأ النظام مادةً مادة</h3>
+        <p>يُقسَّم النص الرسمي إلى مواده، وتُحفظ كل مادة برقمها والباب الذي تنتمي إليه، فلا تُقتطع جملة من سياقها.</p>
+      </li>
+      <li class="reveal" style="--d:1">
+        <span class="step-no">2</span>
+        <h3>يبحث بالكلمة وبالمعنى</h3>
+        <p>سؤال مثل «أبي أترك الشغل» يصل إلى مواد «إنهاء العقد» و«الإشعار»، لأن البحث يفهم المعنى ولا يكتفي بتطابق الألفاظ.</p>
+      </li>
+      <li class="reveal" style="--d:2">
+        <span class="step-no">3</span>
+        <h3>يصوغ الإجابة من المواد فقط</h3>
+        <p>يكتب المساعد الذكي الإجابة من المواد التي وُجدت ويذكر أرقامها، وأي رقم مادة لم يرد في نتائج البحث يُحذف قبل أن يصلك.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="trust" class="band band-alt" aria-labelledby="trust-h">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <h2 id="trust-h">لماذا تثق بالإجابة</h2>
+      <p>صُمّم ليكون صريحاً معك قبل أن يكون مفيداً</p>
+    </div>
+    <div class="features">
+      <div class="card feature reveal" style="--d:0;--glow:var(--indigo)">
+        <span class="f-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12h7M9 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <h3>كل إجابة لها مصدر</h3>
+        <p>تظهر المادة بنصها الكامل بجانب الإجابة، فتتحقق بنفسك قبل أن تعتمد عليها.</p>
+      </div>
+      <div class="card feature reveal" style="--d:1;--glow:var(--teal-d)">
+        <span class="f-icon teal"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6V14M12 17.5v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <h3>يقول «لا أعرف»</h3>
+        <p>إذا لم تغطِّ المواد سؤالك، يخبرك بذلك بدل أن يخمّن.</p>
+      </div>
+      <div class="card feature reveal" style="--d:2;--glow:var(--indigo)">
+        <span class="f-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <h3>جودته مقيسة</h3>
+        <p>يُختبر على أسئلة معروفة إجاباتها، وتُنشر نسبة استشهاده بالمادة الصحيحة في صفحة المشروع.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="laws" class="band" aria-labelledby="laws-h">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <h2 id="laws-h">الأنظمة المتاحة</h2>
+      <p>تُضاف الأنظمة واحداً تلو الآخر بعد فهرستها واختبارها</p>
+    </div>
+    <div id="laws-list" class="laws-list reveal"></div>
+    <div class="cta reveal">
+      <a class="btn btn-primary" href="#q"><span>اطرح سؤالك</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span class="brand small"><span class="foot-mark"><img src="/static/logo-mark.png" alt="" width="28" height="28"></span> اسأل النظام</span>
+    <span>مشروع توعوي مستقل وليس جهة حكومية · للتوعية فقط وليس استشارة قانونية · النصوص من المنشور الرسمي في هيئة الخبراء بمجلس الوزراء.</span>
+  </div>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

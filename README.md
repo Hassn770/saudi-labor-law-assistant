@@ -5,6 +5,15 @@
 > المشكلة: الأنظمة طويلة ورسمية، والواحد يبي يعرف حقه في مسألة وحدة.
 > الحل: بحث بالمعنى وبالكلمات، وبعدها إجابة مربوطة بمصدر يقدر المستخدم يتحقق منه.
 
+## فريق العمل
+
+| الاسم | GitHub |
+|---|---|
+| Hassn770 | [@Hassn770](https://github.com/Hassn770) |
+| Abdulrahman Ahmed | [@abdullrahman-ahmed](https://github.com/abdullrahman-ahmed) |
+
+الخطوات القادمة في [NEXT_STEPS.md](NEXT_STEPS.md).
+
 ## كيف يشتغل
 
 ```

@@ -73,7 +73,7 @@ def ask(body: Ask):
         raise HTTPException(503, str(e))
     t0 = time.perf_counter()
     # Without the semantic model (e.g. on Vercel, where PyTorch is too large) keyword search needs a wider net:
-    # on evals/questions.jsonl, keyword+rewrite finds 63/72 at 8 articles and 66/72 at 10.
+    # on evals/questions.jsonl, keyword+rewrite found 63/72 at 8 articles and 66/72 at 10 (72/72 after the dialect glossary grew).
     k = TOP_K if r.dense_available else max(TOP_K, 10)
     hits = r.search(body.question, k=k, mode=RETRIEVAL_MODE, rewritten=rewrite(body.question))
     try:

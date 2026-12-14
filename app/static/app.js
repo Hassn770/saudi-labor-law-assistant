@@ -173,4 +173,32 @@ const io = "IntersectionObserver" in window && new IntersectionObserver((entries
 }, { threshold: 0.15 });
 document.querySelectorAll(".reveal").forEach((el) => (io ? io.observe(el) : el.classList.add("in")));
 
+// Promo video: plays muted while on screen (browsers block autoplay with sound); the button toggles sound.
+const promo = document.getElementById("promo-video");
+const promoBtn = document.getElementById("promo-sound");
+if (promo && promoBtn) {
+  const setSound = (on) => {
+    promo.muted = !on;
+    promoBtn.setAttribute("aria-pressed", String(on));
+    const label = on ? "اكتم الصوت" : "شغّل الصوت";
+    promoBtn.setAttribute("aria-label", label);
+    promoBtn.title = label;
+    document.getElementById("promo-sound-x").toggleAttribute("hidden", on);
+    document.getElementById("promo-sound-w").toggleAttribute("hidden", !on);
+  };
+  promoBtn.addEventListener("click", () => {
+    const on = promo.muted;
+    if (on) { promo.currentTime = 0; promo.play().catch(() => {}); }
+    setSound(on);
+  });
+  if (reduced()) {
+    promo.controls = true; // no autoplay: the visitor starts it
+  } else if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([en]) => {
+      if (en.isIntersecting) promo.play().catch(() => {});
+      else promo.pause();
+    }, { threshold: 0.4 }).observe(promo);
+  }
+}
+
 loadInfo();

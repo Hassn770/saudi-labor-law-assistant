@@ -146,7 +146,7 @@ body { font-family: "IBM Plex Sans Arabic", sans-serif; -webkit-font-smoothing: 
         <span class="send" id="send"><svg width="46" height="46" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </div>
     </div>
-    <div class="card typing" id="typing" style="left:260px;top:620px"><span style="display:flex;gap:12px"><i></i><i></i><i></i></span>يبحث في 240 مادة…</div>
+    <div class="card typing" id="typing" style="left:260px;top:620px"><span style="display:flex;gap:12px"><i></i><i></i><i></i></span>يبحث في 238 مادة…</div>
     <div class="card" id="answer" style="left:260px;right:260px;top:470px;padding:48px 60px">
       <span class="verdict">الإجابة من نص النظام</span>
       <div class="ans">إذا كان عقدك غير محدد المدة وأجرك شهري، ترسل لصاحب العمل <b class="gr">إشعاراً كتابياً قبل 30 يوماً</b> على الأقل.</div>
@@ -175,7 +175,7 @@ body { font-family: "IBM Plex Sans Arabic", sans-serif; -webkit-font-smoothing: 
     <div class="ring" id="ring"></div>
     <div class="center"><div class="big" id="s12c" style="font-size:84px">نص <span class="g">رسمي</span></div></div>
     <div class="node" id="n1">المصدر: <b>هيئة الخبراء</b></div>
-    <div class="node" id="n2"><b>240</b> مادة نافذة</div>
+    <div class="node" id="n2"><b>238</b> مادة نافذة</div>
     <div class="node" id="n3"><b>16</b> باباً</div>
   </section>
 
@@ -257,7 +257,7 @@ const draw = {
     set($("s5logo"), { transform: `translate(-50%,-50%) scale(${lerp(.5, 1, lp)})`, opacity: seg(lt, .95, 1.2) });
   },
   s6(lt) {
-    const p = outCubic(seg(lt, 0, 1.1)); $("s6n").textContent = Math.round(240 * p);
+    const p = outCubic(seg(lt, 0, 1.1)); $("s6n").textContent = Math.round(238 * p);
     set($("s6l"), { opacity: seg(lt, .3, .7), transform: `translateY(${lerp(40, 0, outCubic(seg(lt, .3, .8)))}px)` });
   },
   s7(lt) {

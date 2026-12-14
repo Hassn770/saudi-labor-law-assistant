@@ -6,9 +6,9 @@ import numpy as np
 from rank_bm25 import BM25Okapi
 
 from app.arabic import expand_query, tokenize
+from app.config import ARTICLES_PATH, EMBEDDINGS_PATH
 
 REWRITE_WEIGHT = 0.8
-from app.config import ARTICLES_PATH, EMBED_MODEL, EMBEDDINGS_PATH
 
 
 def _doc_text(a: dict) -> str:
@@ -29,25 +29,28 @@ class Retriever:
     @cached_property
     def _encoder(self):
         try:
-            from sentence_transformers import SentenceTransformer
-        except ImportError:
+            from app.embedder import Embedder
+
+            return Embedder()
+        except Exception as e:  # missing package or model download failed: keyword search still works
+            print(f"[retrieve] semantic search unavailable: {e}")
             return None
-        return SentenceTransformer(EMBED_MODEL)
 
     @cached_property
     def _embeddings(self) -> np.ndarray | None:
         if self._encoder is None:
             return None
-        if EMBEDDINGS_PATH.exists():
-            emb = np.load(EMBEDDINGS_PATH)
-            if len(emb) == len(self.articles):
-                return emb
-        emb = self._encoder.encode(
-            ["passage: " + _doc_text(a) for a in self.articles],
-            normalize_embeddings=True, batch_size=32, show_progress_bar=True,
-        )
-        EMBEDDINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
-        np.save(EMBEDDINGS_PATH, emb)
+        ids = [a["id"] for a in self.articles]
+        if EMBEDDINGS_PATH.exists():  # precomputed and committed, so servers never re-encode 240 articles
+            saved = np.load(EMBEDDINGS_PATH, allow_pickle=False)
+            if list(saved["ids"]) == ids:
+                return saved["vectors"]
+        emb = self._encoder.encode(["passage: " + _doc_text(a) for a in self.articles])
+        try:
+            EMBEDDINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
+            np.savez(EMBEDDINGS_PATH, ids=np.array(ids), vectors=emb)
+        except OSError:
+            pass  # read-only filesystem (e.g. Vercel): keep it in memory
         return emb
 
     @property
@@ -60,7 +63,7 @@ class Retriever:
         return [int(i) for i in np.argsort(-scores) if scores[i] > 0]
 
     def _rank_dense(self, query: str) -> list[int]:
-        q = self._encoder.encode(["query: " + query], normalize_embeddings=True)[0]
+        q = self._encoder.encode(["query: " + query])[0]
         return [int(i) for i in np.argsort(-(self._embeddings @ q))]
 
     def search(self, query: str, k: int = 5, mode: str = "hybrid", rewritten: str | None = None) -> list[dict]:

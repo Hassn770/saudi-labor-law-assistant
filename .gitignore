@@ -11,7 +11,9 @@ __pycache__/
 data/raw/*
 !data/raw/.gitkeep
 !data/raw/labor_law_boe.html
-data/index/embeddings.npy
+
+# Downloaded model files (too large for GitHub; fetched by python -m app.embedder)
+models/
 
 # Local outputs
 evals/results/

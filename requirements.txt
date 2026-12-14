@@ -1,11 +1,15 @@
 anthropic>=0.80
+openai>=1.50
 fastapi>=0.115
 uvicorn>=0.30
 pydantic>=2.7
-pypdf>=5.0
 rank-bm25>=0.2.2
 numpy>=1.26
 python-dotenv>=1.0
-pytest>=8.0
+# semantic search (fp16 ONNX model, no PyTorch); model files: python -m app.embedder
+onnxruntime>=1.18
+tokenizers>=0.19
+# tools used to build the data and run tests (not needed by the server)
+pypdf>=5.0
 beautifulsoup4>=4.12
-openai>=1.50
+pytest>=8.0

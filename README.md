@@ -13,7 +13,7 @@
       ▼
 articles.json ──► app/retrieve.py
                    ├─ BM25 (كلمات + تجذيع خفيف للعربي)
-                   ├─ Embeddings (multilingual-e5) [اختياري]
+                   ├─ Embeddings (multilingual-e5-small، نسخة ONNX بنصف دقة، بدون PyTorch)
                    └─ Hybrid = Reciprocal Rank Fusion
       ▼ أفضل 5 مواد
 app/answer.py ──► Claude (JSON منظم: found / answer / citations)
@@ -29,7 +29,7 @@ app/server.py (FastAPI) + واجهة عربية (RTL)
 python -m venv .venv
 .venv\Scripts\activate            # Windows
 pip install -r requirements.txt
-pip install -r requirements-dense.txt   # اختياري: للبحث بالمعنى
+python -m app.model_files          # تنزيل نموذج البحث بالمعنى (235MB، مرة واحدة)
 
 copy .env.example .env            # ثم اختر المزوّد وضع مفتاحه:
                                   #   PROVIDER=anthropic + ANTHROPIC_API_KEY  (Claude)
@@ -91,7 +91,9 @@ python -m evals.run_eval --answers    # يقيّم إجابات Claude (فيه �
 ## النشر على Vercel
 
 - Vercel يكتشف `app/server.py` تلقائياً كتطبيق FastAPI، والملف `vercel.json` يستبعد الملفات غير اللازمة من الدالة.
-- **البحث بالمعنى لا يعمل على Vercel**، لأن PyTorch أكبر من حد الحجم (500MB). يعمل الموقع هناك بالبحث بالكلمات + إعادة صياغة السؤال، ويرسل 10 مواد بدل 8. بعد توسيع قاموس العامية يصل إلى 72/72 في التقييم مثل النسخة المحلية، لكنه يعتمد على القاموس أكثر، فهو أضعف مع صياغات جديدة لم تُختبر.
+- **نفس النسخة المحلية بالضبط:** البحث بالمعنى يعمل بنموذج ONNX بنصف دقة (235MB) عبر onnxruntime بدل PyTorch، فيدخل في حد Vercel (500MB). قيس على المواد الـ 240: تطابق البصمات مع نموذج PyTorch الأصلي 1.0000، ونفس النتيجة 72/72.
+- ملف النموذج أكبر من حد GitHub (100MB)، فيُنزَّل وقت البناء بأمر `python -m app.model_files` (معرّف في `vercel.json`)، وإن لم يوجد يُنزَّل عند أول تشغيل إلى `/tmp`.
+- بصمات المواد محسوبة مسبقاً في `data/index/embeddings.npz` ومرفوعة مع المشروع، فالخادم لا يحسب إلا بصمة السؤال.
 - متغيرات البيئة في إعدادات مشروع Vercel: `PROVIDER=deepseek` و `DEEPSEEK_API_KEY`.
 
 ## الاختبارات

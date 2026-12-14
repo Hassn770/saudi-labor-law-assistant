@@ -1,4 +1,5 @@
 {
+  "buildCommand": "python -m app.model_files",
   "functions": {
     "app/server.py": {
       "excludeFiles": "{promo/**,tests/**,evals/**,data/raw/**,.venv/**}"

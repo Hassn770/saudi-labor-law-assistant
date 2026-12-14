@@ -17,7 +17,7 @@ MODEL = os.getenv("ASK_MODEL", "claude-opus-5-5")
 DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-flash")
 EFFORT = os.getenv("ASK_EFFORT", "medium")
 RETRIEVAL_MODE = os.getenv("RETRIEVAL_MODE", "hybrid")
-TOP_K = int(os.getenv("TOP_K", "8"))
+TOP_K = int(os.getenv("TOP_K", "10"))
 # Rewrite the question into the law's wording before searching (one small extra model call)
 REWRITE = os.getenv("REWRITE", "on").strip().lower() in ("on", "1", "true", "yes")
 

@@ -48,7 +48,11 @@ _TWO_HUNDRED = {"المايتين", "المايتان", "الميتين", "ال�
 _QUOTED_AFTER = r"\s*(?:ب)?(?:النص|نصها)\s+(?:ك)?الآتي\s*:?\s*[\"“«](?P<text>.*)[\"”»]"
 _FULL_REPLACE = re.compile(r"(?:لتكون|ليكون|يكون|تكون)" + _QUOTED_AFTER, re.S)
 _MOVED = re.compile(r"نقلها\s+لتكون.*?" + r"(?:ب)?(?:النص|نصها)\s+(?:ك)?الآتي\s*:?\s*[\"“«](?P<text>.*?)[\"”»]", re.S)
-_MERGE = re.compile(r"إعادة صياغة هذه المواد")
+# A merge note folds several articles into fewer new ones. Seen wordings on the Labor Law page:
+#   "وإعادة صياغة هذه المواد ... لتكون في مادتين"   (229-241 -> 229, 230)
+#   "وإعادة صياغتها ... لتكون في مادتين"            (12, 13, 14 -> 12, 13)
+#   "وإعادة صياغتهما ... لتكون في مادة واحدة"       (151, 152 -> 151)
+_MERGE = re.compile(r"إعادة\s+صياغ(?:ة\s+هذه\s+المواد|تهما|تها)")
 _REPEALED = re.compile(r"(?:تم\s+)?(?:إلغاء|الغاء|ألغيت|الغيت)\s+هذه\s+المادة")
 _ARTICLE_LEAD = re.compile(r"^\s*المادة\s+[^:]{2,60}:\s*")
 
@@ -193,7 +197,10 @@ def parse(html: str, law: str) -> tuple[list[dict], list[str]]:
             if r["n"] in merged_text:
                 base = merged_text[r["n"]][0]
                 later = r["amendments"][merge_idx + 1:]
-                text, status = (_with_notes(base, later), "amended_partial") if later else (base, "rewritten")
+                if later:  # amended again after the merge (e.g. 151 in 1446): same rules, on the merged text
+                    text, status = _resolve(base, later)
+                else:
+                    text, status = base, "rewritten"
             else:
                 text, status = r["original"], "superseded"
         else:

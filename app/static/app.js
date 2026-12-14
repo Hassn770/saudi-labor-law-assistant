@@ -30,7 +30,10 @@ async function loadInfo() {
   $("#corpus").textContent = info.ready
     ? `${info.laws.join("، ")} · ${num(info.articles)} مادة`
     : "إجابات من نص المادة";
-  if (info.ready) $("#ask-scope").textContent = info.laws.join("، ");
+  if (info.ready) {
+    $("#ask-scope").textContent = info.laws.join("، ");
+    $("#lede-count").textContent = num(info.articles); // always the real count of articles in force
+  }
   renderToc();
   renderLaws();
 }
@@ -67,7 +70,8 @@ function render(data) {
 
   answerEl.innerHTML = `
     <div class="card answer-card">
-      <p class="verdict ${data.found ? "" : "none"}">${data.found ? "الإجابة من نص النظام" : "لا تغطي المواد المتاحة هذا السؤال"}</p>
+      <p class="verdict ${data.found && !data.unverified ? "" : "none"}">${
+        data.unverified ? "راجع نص المواد" : data.found ? "الإجابة من نص النظام" : "لا تغطي المواد المتاحة هذا السؤال"}</p>
       <p class="answer-text">${esc(data.answer)}</p>
       ${data.sources.length ? `<div class="cites">${data.sources.map((s) => `
         <button type="button" class="cite" data-id="${esc(s.id)}" aria-pressed="false">

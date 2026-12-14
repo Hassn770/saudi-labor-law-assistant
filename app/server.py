@@ -90,6 +90,7 @@ def ask(body: Ask):
     return {
         "found": result["found"],
         "answer": result["answer"],
+        "unverified": bool(result.get("unverified")),
         "sources": [by_id[c] for c in result["citations"]],
         "retrieved": list(by_id.values()),
         "ms": round((time.perf_counter() - t0) * 1000),

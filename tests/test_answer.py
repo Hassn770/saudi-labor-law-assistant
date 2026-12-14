@@ -7,7 +7,10 @@ import pytest
 
 import app.answer as A
 
-ARTS = [{"id": "نظام العمل#75", "law": "نظام العمل", "label": "المادة (75)", "text": "نص تجريبي"}]
+ARTS = [
+    {"id": "نظام العمل#75", "law": "نظام العمل", "label": "المادة (75)", "text": "إشعار قبل (ثلاثين) يوماً على الأقل"},
+    {"id": "نظام العمل#76", "law": "نظام العمل", "label": "المادة (76)", "text": "تعويض عن مدة (ستين) يوماً"},
+]
 
 
 class FakeCompletions:
@@ -49,8 +52,8 @@ def test_deepseek_retries_blank_content(monkeypatch):
     assert len(fake.calls) == 2
 
 
-def test_deepseek_gives_up_after_two_bad_outputs(monkeypatch):
-    use_fake(monkeypatch, ["", "not json"])
+def test_deepseek_gives_up_after_three_bad_outputs(monkeypatch):
+    use_fake(monkeypatch, ["", "not json", "  "])
     with pytest.raises(A.AnswerError) as e:
         A.answer("سؤال", ARTS)
     assert e.value.kind == "bad_output"
@@ -89,3 +92,42 @@ def test_deepseek_auth_error_is_mapped(monkeypatch):
     with pytest.raises(A.AnswerError) as e:
         A.answer("سؤال", ARTS)
     assert e.value.kind == "auth"
+
+
+def _out(answer, cites, found=True):
+    return json.dumps({"found": found, "answer": answer, "citations": cites}, ensure_ascii=False)
+
+
+def test_temperature_zero(monkeypatch):
+    fake = use_fake(monkeypatch, [_out("30 يوماً", ["نظام العمل#75"])])
+    A.answer("سؤال", ARTS)
+    assert fake.calls[0]["temperature"] == 0
+
+
+def test_number_from_uncited_article_adds_that_article(monkeypatch):
+    use_fake(monkeypatch, [_out("الإشعار 30 يوماً والتعويض 60 يوماً", ["نظام العمل#75"])])
+    res = A.answer("سؤال", ARTS)
+    assert res["citations"] == ["نظام العمل#75", "نظام العمل#76"]
+    assert not res.get("unverified")
+
+
+def test_invented_number_triggers_one_retry_with_a_note(monkeypatch):
+    fake = use_fake(monkeypatch, [_out("الإشعار 45 يوماً", ["نظام العمل#75"]),
+                                  _out("الإشعار 30 يوماً", ["نظام العمل#75"])])
+    res = A.answer("سؤال", ARTS)
+    assert res["answer"] == "الإشعار 30 يوماً"
+    assert "45" in fake.calls[1]["messages"][1]["content"]  # the retry points at the bad number
+
+
+def test_invented_number_twice_shows_articles_instead(monkeypatch):
+    use_fake(monkeypatch, [_out("الإشعار 45 يوماً", ["نظام العمل#75"]), _out("الإشعار 45 يوماً", ["نظام العمل#75"])])
+    res = A.answer("سؤال", ARTS)
+    assert res["unverified"] is True
+    assert res["answer"] == A.UNVERIFIED_ANSWER
+    assert res["citations"] == ["نظام العمل#75", "نظام العمل#76"]
+
+
+def test_number_from_the_question_is_allowed(monkeypatch):
+    use_fake(monkeypatch, [_out("بعد 6 سنوات الإشعار 30 يوماً", ["نظام العمل#75"])])
+    res = A.answer("اشتغلت 6 سنوات", ARTS)
+    assert not res.get("unverified")

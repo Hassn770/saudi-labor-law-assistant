@@ -2,6 +2,7 @@
 import json
 
 from app.config import DEEPSEEK_MODEL, EFFORT, MODEL, PROVIDER
+from app.verify import check
 
 SYSTEM = """أنت مساعد يشرح الأنظمة السعودية للناس بلغة عربية واضحة وبسيطة.
 
@@ -10,6 +11,8 @@ SYSTEM = """أنت مساعد يشرح الأنظمة السعودية للنا�
 - إذا لم تكفِ المواد للإجابة، اجعل found = false واشرح باختصار أن المواد المتاحة لا تغطي السؤال.
 - ضع في citations معرّفات (id) المواد التي اعتمدت عليها فعلاً فقط.
 - اذكر رقم المادة أو عنوانها داخل الإجابة عند الاستشهاد بها.
+- ابدأ بالمادة التي فيها الجواب المباشر للسؤال (المادة التي تنص على المدة أو المبلغ أو الحكم المسؤول عنه)، ولا تستبدلها بمادة جانبية قريبة منها. وضع في citations كل مادة أخذت منها معلومة.
+- انقل الأرقام والمدد والنسب كما وردت في نص المادة، ولا تذكر أي رقم غير موجود في المواد المرفقة إلا إذا ذكره المستخدم في سؤاله. ولا تشرح مصطلحاً بتعريف من خارج المواد.
 - بعض المواد تحتوي قسم «التعديلات الواردة على هذه المادة (الأحدث في الأخير)». التعديل الأحدث هو النافذ ويُقدَّم على النص الأصلي وعلى التعديلات الأقدم، فطبّقه على الجزء الذي يخصه فقط. وإذا اعتمدت على مادة معدّلة فاذكر ذلك ورقم المرسوم وتاريخه باختصار.
 - المادة التي تذكر تعديلاتها أنها أُلغيت لا تُبنى عليها إجابة.
 - اجعل الإجابة مختصرة (من 2 إلى 6 جمل) ومباشرة، ونبّه أن هذا ليس استشارة قانونية إذا كان السؤال يتعلق بحالة شخصية معقدة.
@@ -49,8 +52,9 @@ def _format_articles(articles: list[dict]) -> str:
     return "<articles>\n" + "\n".join(parts) + "\n</articles>"
 
 
-def _user_content(question: str, articles: list[dict]) -> str:
-    return f"{_format_articles(articles)}\n\n<question>{question}</question>"
+def _user_content(question: str, articles: list[dict], note: str = "") -> str:
+    extra = f"\n\n<review>{note}</review>" if note else ""
+    return f"{_format_articles(articles)}\n\n<question>{question}</question>{extra}"
 
 
 def _finish(data: dict, articles: list[dict], usage: dict | None) -> dict:
@@ -68,7 +72,7 @@ _anthropic_client = None
 _FALLBACK_MODELS = ("claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1")
 
 
-def _answer_anthropic(question: str, articles: list[dict]) -> dict:
+def _answer_anthropic(question: str, articles: list[dict], note: str = "") -> dict:
     import anthropic
 
     global _anthropic_client
@@ -83,7 +87,7 @@ def _answer_anthropic(question: str, articles: list[dict]) -> dict:
             model=MODEL,
             max_tokens=4000,
             system=[{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
-            messages=[{"role": "user", "content": _user_content(question, articles)}],
+            messages=[{"role": "user", "content": _user_content(question, articles, note)}],
             output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": SCHEMA}},
             **extra,
         )
@@ -111,7 +115,7 @@ def _answer_anthropic(question: str, articles: list[dict]) -> dict:
 _deepseek_client = None
 
 
-def _answer_deepseek(question: str, articles: list[dict]) -> dict:
+def _answer_deepseek(question: str, articles: list[dict], note: str = "") -> dict:
     import os
 
     import openai
@@ -124,15 +128,16 @@ def _answer_deepseek(question: str, articles: list[dict]) -> dict:
         _deepseek_client = openai.OpenAI(api_key=key, base_url="https://api.deepseek.com")
     messages = [
         {"role": "system", "content": SYSTEM + JSON_HINT},
-        {"role": "user", "content": _user_content(question, articles)},
+        {"role": "user", "content": _user_content(question, articles, note)},
     ]
-    for _ in range(2):  # the docs say JSON mode can return blank content; retry once
+    for _ in range(3):  # the docs say JSON mode can return blank content; retry
         try:
             resp = _deepseek_client.chat.completions.create(
                 model=DEEPSEEK_MODEL,
                 messages=messages,
                 response_format={"type": "json_object"},
                 max_tokens=2000,
+                temperature=0,  # same question -> same answer and citations
                 # Non-thinking mode: faster, and thinking tokens would be billed as output.
                 extra_body={"thinking": {"type": "disabled"}},
             )
@@ -154,7 +159,36 @@ def _answer_deepseek(question: str, articles: list[dict]) -> dict:
     raise AnswerError("bad_output", "empty or invalid json from deepseek")
 
 
-def answer(question: str, articles: list[dict]) -> dict:
+def _call(question: str, articles: list[dict], note: str = "") -> dict:
     if PROVIDER == "deepseek":
-        return _answer_deepseek(question, articles)
-    return _answer_anthropic(question, articles)
+        return _answer_deepseek(question, articles, note)
+    return _answer_anthropic(question, articles, note)
+
+
+UNVERIFIED_ANSWER = ("ما قدرنا نتحقق آلياً من دقة الأرقام في الإجابة، فبدل ما نعطيك رقماً غير مؤكد، "
+                     "هذي نصوص المواد الأقرب لسؤالك. اقرأ المادة الأولى أولاً.")
+
+
+def answer(question: str, articles: list[dict]) -> dict:
+    """Ask the model, then check every number in the answer against the article texts.
+
+    - a number found in a retrieved article the model did not cite -> that article is added to citations;
+    - a number found in no article -> ask once more, pointing at it; if it persists, show the articles
+      instead of an answer with an unverified figure.
+    """
+    by_id = {a["id"]: a for a in articles}
+    res = _call(question, articles)
+    for attempt in range(2):
+        if not res.get("found"):
+            return res
+        cited = [by_id[c] for c in res["citations"] if c in by_id]
+        v = check(res["answer"], cited, articles, question)
+        res["citations"] += [a["id"] for a in v["add"] if a["id"] not in res["citations"]]
+        if not v["missing"]:
+            return res
+        if attempt == 0:
+            note = ("الأرقام التالية في إجابتك غير موجودة في نصوص المواد المرفقة: "
+                    + "، ".join(v["missing"]) + ". أعد الإجابة واكتفِ بما ورد في المواد.")
+            res = _call(question, articles, note)
+    return {"found": True, "answer": UNVERIFIED_ANSWER, "citations": [a["id"] for a in articles[:3]],
+            "usage": res.get("usage"), "unverified": True}

@@ -11,7 +11,7 @@
 {"question": "ما عقوبة مخالفة نظام العمل؟", "law": "نظام العمل", "expected": ["المادة (229)"], "answerable": true, "style": "formal"}
 {"question": "متى تعتبر الاستقالة مقبولة إذا لم يرد صاحب العمل؟", "law": "نظام العمل", "expected": ["المادة (79) مكرر"], "answerable": true, "style": "formal"}
 {"question": "إجازة الزواج كم يوم؟", "law": "نظام العمل", "expected": ["المادة (113)"], "answerable": true, "style": "dialect"}
-{"question": "ابي استقيل كم لازم انتظر", "law": "نظام العمل", "expected": ["المادة (75)"], "answerable": true, "style": "dialect"}
+{"question": "ابي استقيل كم لازم انتظر", "law": "نظام العمل", "expected": ["المادة (75)", "المادة (79) مكرر"], "answerable": true, "style": "dialect"}
 {"question": "كم يوم اجازة الولادة", "law": "نظام العمل", "expected": ["المادة (151)"], "answerable": true, "style": "dialect"}
 {"question": "كم يوم مسموح ما استلم فيه الراتب", "law": "نظام العمل", "expected": ["المادة (90)"], "answerable": true, "style": "dialect"}
 {"question": "الكفيل ما عطاني راتبي", "law": "نظام العمل", "expected": ["المادة (90)"], "answerable": true, "style": "dialect"}
